@@ -1,0 +1,26 @@
+name: publish release
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'learn-programming-*.apk'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: create release with the apk
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          apk=$(ls learn-programming-*.apk | head -1)
+          echo "asset: $apk"
+          if gh release view v1.0.0 >/dev/null 2>&1; then
+            gh release upload v1.0.0 "$apk" --clobber
+          else
+            gh release create v1.0.0 "$apk" --title "1.0.0" --notes-file RELEASE_NOTES.md --latest
+          fi
