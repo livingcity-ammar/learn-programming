@@ -18,9 +18,11 @@ jobs:
         run: |
           set -e
           apk=$(ls learn-programming-*.apk | head -1)
-          echo "asset: $apk"
-          if gh release view v1.0.0 >/dev/null 2>&1; then
-            gh release upload v1.0.0 "$apk" --clobber
+          ver=$(basename "$apk" .apk | sed 's/^learn-programming-//')
+          tag="v$ver"
+          echo "asset: $apk tag: $tag"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" "$apk" --clobber
           else
-            gh release create v1.0.0 "$apk" --title "1.0.0" --notes-file RELEASE_NOTES.md --latest
+            gh release create "$tag" "$apk" --title "$ver" --notes-file RELEASE_NOTES.md --latest
           fi
