@@ -1,0 +1,21 @@
+name: cleanup old releases
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: delete the withdrawn 1.0.0 release and tag
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view v1.0.0 >/dev/null 2>&1; then
+            gh release delete v1.0.0 --yes --cleanup-tag
+            echo "deleted v1.0.0"
+          else
+            echo "v1.0.0 already gone"
+          fi
+          gh release list
